@@ -9,10 +9,23 @@ export type BodyType<T> = T;
 const NO_BODY_STATUS = new Set([204, 205, 304]);
 
 const API_BASE_URL = (() => {
-  const domain =
-    typeof process !== "undefined" &&
-    (process.env?.["EXPO_PUBLIC_DOMAIN"] as string | undefined);
-  return domain ? `https://${domain}` : "";
+  // First try the Expo public env var (dot notation required for Metro inlining)
+  const envDomain =
+    typeof process !== "undefined"
+      ? (process.env.EXPO_PUBLIC_DOMAIN as string | undefined)
+      : undefined;
+  if (envDomain) return `https://${envDomain}`;
+
+  // Fallback: derive from window.location for web (strip "expo." subdomain prefix)
+  if (typeof window !== "undefined" && window.location?.hostname) {
+    const host = window.location.hostname;
+    // Expo web runs on *.expo.janeway.replit.dev, API is on *.janeway.replit.dev
+    const apiHost = host.replace(/\.expo\./, ".");
+    if (apiHost !== host) {
+      return `${window.location.protocol}//${apiHost}`;
+    }
+  }
+  return "";
 })();
 const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 
