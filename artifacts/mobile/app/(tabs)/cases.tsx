@@ -201,7 +201,8 @@ export default function CasesScreen() {
   const isWeb = Platform.OS === "web";
   const topPad = isWeb ? 67 : insets.top;
 
-  const { data: cases = [], refetch } = useGetCaseNotes();
+  const { data: casesRaw, refetch } = useGetCaseNotes();
+  const cases: any[] = Array.isArray(casesRaw) ? casesRaw : [];
   const createCase = useCreateCaseNote();
   const updateCase = useUpdateCaseNote();
   const deleteCase = useDeleteCaseNote();

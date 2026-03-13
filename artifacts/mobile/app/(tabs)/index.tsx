@@ -49,8 +49,10 @@ export default function HomeScreen() {
   const topPad = isWeb ? 67 : insets.top;
   const bottomPad = isWeb ? 34 : insets.bottom;
 
-  const { data: decks = [] } = useGetFlashcards();
-  const { data: cases = [] } = useGetCaseNotes();
+  const { data: decksRaw } = useGetFlashcards();
+  const { data: casesRaw } = useGetCaseNotes();
+  const decks: any[] = Array.isArray(decksRaw) ? decksRaw : [];
+  const cases: any[] = Array.isArray(casesRaw) ? casesRaw : [];
 
   const totalCards = decks.reduce((sum: number, d: any) => sum + (d.cardCount || 0), 0);
   const masteredCards = decks.reduce((sum: number, d: any) => sum + (d.masteredCount || 0), 0);

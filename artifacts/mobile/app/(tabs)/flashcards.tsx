@@ -204,7 +204,8 @@ export default function FlashcardsScreen() {
   const isWeb = Platform.OS === "web";
   const topPad = isWeb ? 67 : insets.top;
 
-  const { data: decks = [], refetch } = useGetFlashcards();
+  const { data: decksRaw, refetch } = useGetFlashcards();
+  const decks: any[] = Array.isArray(decksRaw) ? decksRaw : [];
   const createDeck = useCreateFlashcardDeck();
   const deleteDeck = useDeleteFlashcardDeck();
   const createCard = useCreateFlashcard();
