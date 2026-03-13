@@ -1,15 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: LexStudy Law Student App API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: flashcards
+    description: Flashcard operations
+  - name: cases
+    description: Case notes operations
+  - name: ai
+    description: AI legal explainer operations
 paths:
   /healthz:
     get:
@@ -24,6 +29,315 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /flashcards:
+    get:
+      operationId: getFlashcards
+      tags: [flashcards]
+      summary: Get all flashcard decks
+      responses:
+        "200":
+          description: List of flashcard decks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FlashcardDeck"
+    post:
+      operationId: createFlashcardDeck
+      tags: [flashcards]
+      summary: Create a new flashcard deck
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFlashcardDeckBody"
+      responses:
+        "201":
+          description: Created deck
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashcardDeck"
+
+  /flashcards/{deckId}:
+    get:
+      operationId: getFlashcardDeck
+      tags: [flashcards]
+      summary: Get a flashcard deck with all cards
+      parameters:
+        - name: deckId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Flashcard deck with cards
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashcardDeckWithCards"
+        "404":
+          description: Deck not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateFlashcardDeck
+      tags: [flashcards]
+      summary: Update a flashcard deck
+      parameters:
+        - name: deckId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFlashcardDeckBody"
+      responses:
+        "200":
+          description: Updated deck
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashcardDeck"
+    delete:
+      operationId: deleteFlashcardDeck
+      tags: [flashcards]
+      summary: Delete a flashcard deck
+      parameters:
+        - name: deckId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deck deleted
+
+  /flashcards/{deckId}/cards:
+    post:
+      operationId: createFlashcard
+      tags: [flashcards]
+      summary: Add a flashcard to a deck
+      parameters:
+        - name: deckId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFlashcardBody"
+      responses:
+        "201":
+          description: Created flashcard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flashcard"
+
+  /flashcards/{deckId}/cards/{cardId}:
+    put:
+      operationId: updateFlashcard
+      tags: [flashcards]
+      summary: Update a flashcard
+      parameters:
+        - name: deckId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFlashcardBody"
+      responses:
+        "200":
+          description: Updated flashcard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flashcard"
+    delete:
+      operationId: deleteFlashcard
+      tags: [flashcards]
+      summary: Delete a flashcard
+      parameters:
+        - name: deckId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Card deleted
+
+  /flashcards/{deckId}/cards/{cardId}/review:
+    post:
+      operationId: reviewFlashcard
+      tags: [flashcards]
+      summary: Record a flashcard review result
+      parameters:
+        - name: deckId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewFlashcardBody"
+      responses:
+        "200":
+          description: Updated flashcard with review result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flashcard"
+
+  /cases:
+    get:
+      operationId: getCaseNotes
+      tags: [cases]
+      summary: Get all case notes
+      responses:
+        "200":
+          description: List of case notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CaseNote"
+    post:
+      operationId: createCaseNote
+      tags: [cases]
+      summary: Create a new case note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCaseNoteBody"
+      responses:
+        "201":
+          description: Created case note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseNote"
+
+  /cases/{caseId}:
+    get:
+      operationId: getCaseNote
+      tags: [cases]
+      summary: Get a case note by ID
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Case note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseNote"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateCaseNote
+      tags: [cases]
+      summary: Update a case note
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCaseNoteBody"
+      responses:
+        "200":
+          description: Updated case note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseNote"
+    delete:
+      operationId: deleteCaseNote
+      tags: [cases]
+      summary: Delete a case note
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /ai/explain:
+    post:
+      operationId: explainLegalConcept
+      tags: [ai]
+      summary: Explain a legal concept using AI (streams SSE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExplainConceptBody"
+      responses:
+        "200":
+          description: SSE stream with AI explanation
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +348,219 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    FlashcardDeck:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+        color:
+          type: string
+        cardCount:
+          type: integer
+        masteredCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - subject
+        - color
+        - cardCount
+        - masteredCount
+        - createdAt
+        - updatedAt
+
+    FlashcardDeckWithCards:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: string
+        color:
+          type: string
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/Flashcard"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - subject
+        - color
+        - cards
+        - createdAt
+        - updatedAt
+
+    Flashcard:
+      type: object
+      properties:
+        id:
+          type: integer
+        deckId:
+          type: integer
+        front:
+          type: string
+        back:
+          type: string
+        mastered:
+          type: boolean
+        reviewCount:
+          type: integer
+        correctCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - deckId
+        - front
+        - back
+        - mastered
+        - reviewCount
+        - correctCount
+        - createdAt
+
+    CreateFlashcardDeckBody:
+      type: object
+      properties:
+        title:
+          type: string
+        subject:
+          type: string
+        color:
+          type: string
+      required:
+        - title
+        - subject
+        - color
+
+    CreateFlashcardBody:
+      type: object
+      properties:
+        front:
+          type: string
+        back:
+          type: string
+      required:
+        - front
+        - back
+
+    ReviewFlashcardBody:
+      type: object
+      properties:
+        correct:
+          type: boolean
+      required:
+        - correct
+
+    CaseNote:
+      type: object
+      properties:
+        id:
+          type: integer
+        caseName:
+          type: string
+        citation:
+          type: string
+        subject:
+          type: string
+        facts:
+          type: string
+        issue:
+          type: string
+        holding:
+          type: string
+        reasoning:
+          type: string
+        significance:
+          type: string
+        tags:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - caseName
+        - citation
+        - subject
+        - facts
+        - issue
+        - holding
+        - reasoning
+        - significance
+        - tags
+        - createdAt
+        - updatedAt
+
+    CreateCaseNoteBody:
+      type: object
+      properties:
+        caseName:
+          type: string
+        citation:
+          type: string
+        subject:
+          type: string
+        facts:
+          type: string
+        issue:
+          type: string
+        holding:
+          type: string
+        reasoning:
+          type: string
+        significance:
+          type: string
+        tags:
+          type: string
+      required:
+        - caseName
+        - citation
+        - subject
+        - facts
+        - issue
+        - holding
+        - reasoning
+        - significance
+        - tags
+
+    ExplainConceptBody:
+      type: object
+      properties:
+        concept:
+          type: string
+        context:
+          type: string
+      required:
+        - concept
