@@ -223,7 +223,9 @@ export default function CasesScreen() {
       setShowCreate(false);
       refetch();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
+    } catch (e) {
+      Alert.alert("Error", "Failed to save case brief. Please try again.");
+    }
   };
 
   const handleUpdate = async (data: any) => {
@@ -234,7 +236,9 @@ export default function CasesScreen() {
       setSelectedCase(null);
       refetch();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
+    } catch (e) {
+      Alert.alert("Error", "Failed to update case brief. Please try again.");
+    }
   };
 
   const handleDelete = (caseNote: any) => {

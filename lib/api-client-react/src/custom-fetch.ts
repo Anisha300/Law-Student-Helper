@@ -7,6 +7,13 @@ export type ErrorType<T = unknown> = ApiError<T>;
 export type BodyType<T> = T;
 
 const NO_BODY_STATUS = new Set([204, 205, 304]);
+
+const API_BASE_URL = (() => {
+  const domain =
+    typeof process !== "undefined" &&
+    (process.env?.["EXPO_PUBLIC_DOMAIN"] as string | undefined);
+  return domain ? `https://${domain}` : "";
+})();
 const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 
 function isRequest(input: RequestInfo | URL): input is Request {
@@ -299,7 +306,12 @@ export async function customFetch<T = unknown>(
 
   const requestInfo = { method, url: resolveUrl(input) };
 
-  const response = await fetch(input, { ...init, method, headers });
+  const resolvedInput =
+    typeof input === "string" && input.startsWith("/") && API_BASE_URL
+      ? `${API_BASE_URL}${input}`
+      : input;
+
+  const response = await fetch(resolvedInput, { ...init, method, headers });
 
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);

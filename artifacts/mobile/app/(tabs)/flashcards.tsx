@@ -236,7 +236,9 @@ export default function FlashcardsScreen() {
       setShowCreate(false);
       refetch();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
+    } catch (e) {
+      Alert.alert("Error", "Failed to create deck. Please try again.");
+    }
   };
 
   const handleDeleteDeck = (deckId: number) => {
@@ -264,7 +266,9 @@ export default function FlashcardsScreen() {
       setShowAddCard(false);
       refetchDeck();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
+    } catch (e) {
+      Alert.alert("Error", "Failed to add card. Please try again.");
+    }
   };
 
   if (studyingDeckId && selectedDeck && studyingDeckId === selectedDeckId) {
