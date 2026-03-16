@@ -50,6 +50,16 @@ export default function AIScreen() {
   const scrollRef = useRef<ScrollView>(null);
   const abortRef = useRef<AbortController | null>(null);
 
+  const getApiBase = () => {
+    const domain = process.env.EXPO_PUBLIC_DOMAIN;
+    if (domain) return `https://${domain}`;
+    if (typeof window !== "undefined" && window.location?.hostname) {
+      const host = window.location.hostname.replace(/\.expo\./, ".");
+      return `${window.location.protocol}//${host}`;
+    }
+    return "";
+  };
+
   const handleExplain = async (conceptToUse?: string) => {
     const q = conceptToUse || concept.trim();
     if (!q || streaming) return;
@@ -59,44 +69,57 @@ export default function AIScreen() {
     setCurrentResponse("");
     setSelectedSession(null);
 
+    const baseUrl = getApiBase();
     let fullResponse = "";
     abortRef.current = new AbortController();
 
     try {
-      const baseUrl = process.env.EXPO_PUBLIC_DOMAIN
-        ? `https://${process.env.EXPO_PUBLIC_DOMAIN}`
-        : "";
-      const res = await fetch(`${baseUrl}/api/ai/explain`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ concept: q, context: context.trim() || undefined }),
-        signal: abortRef.current.signal,
-      });
+      if (isWeb) {
+        // Web: use SSE streaming
+        const res = await fetch(`${baseUrl}/api/ai/explain`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ concept: q, context: context.trim() || undefined }),
+          signal: abortRef.current.signal,
+        });
 
-      if (!res.ok || !res.body) throw new Error("Failed to get response");
+        if (!res.ok || !res.body) throw new Error("Failed to get response");
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          try {
-            const parsed = JSON.parse(line.slice(6));
-            if (parsed.content) {
-              fullResponse += parsed.content;
-              setCurrentResponse(fullResponse);
-              scrollRef.current?.scrollToEnd({ animated: false });
-            }
-            if (parsed.done) break;
-          } catch {}
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            try {
+              const parsed = JSON.parse(line.slice(6));
+              if (parsed.content) {
+                fullResponse += parsed.content;
+                setCurrentResponse(fullResponse);
+                scrollRef.current?.scrollToEnd({ animated: false });
+              }
+            } catch {}
+          }
         }
+      } else {
+        // Native (Android/iOS): use simple JSON endpoint
+        const res = await fetch(`${baseUrl}/api/ai/explain/simple`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ concept: q, context: context.trim() || undefined }),
+          signal: abortRef.current.signal,
+        });
+
+        if (!res.ok) throw new Error("Failed to get response");
+        const json = await res.json();
+        fullResponse = json.content ?? "";
+        setCurrentResponse(fullResponse);
       }
 
       const session: ExplainSession = {

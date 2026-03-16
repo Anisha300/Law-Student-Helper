@@ -72,21 +72,26 @@ function FlashcardStudyView({ deck, onClose }: { deck: any; onClose: () => void 
     Animated.spring(flipAnim, {
       toValue: flipped ? 0 : 1,
       useNativeDriver: true,
-    }).start(() => setFlipped(!flipped));
+    }).start(() => setFlipped((f) => !f));
   };
 
+  // Cross-platform flip: use opacity so Android doesn't show ghosting
+  const frontOpacity = flipAnim.interpolate({
+    inputRange: [0, 0.5, 0.5, 1],
+    outputRange: [1, 1, 0, 0],
+  });
+  const backOpacity = flipAnim.interpolate({
+    inputRange: [0, 0.5, 0.5, 1],
+    outputRange: [0, 0, 1, 1],
+  });
+  const rotateY = flipAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "180deg"],
+  });
   const frontStyle = {
-    transform: [
-      {
-        rotateY: flipAnim.interpolate({
-          inputRange: [0, 1],
-          outputRange: ["0deg", "180deg"],
-        }),
-      },
-    ],
-    backfaceVisibility: "hidden" as const,
+    transform: [{ rotateY }],
+    opacity: frontOpacity,
   };
-
   const backStyle = {
     transform: [
       {
@@ -96,7 +101,7 @@ function FlashcardStudyView({ deck, onClose }: { deck: any; onClose: () => void 
         }),
       },
     ],
-    backfaceVisibility: "hidden" as const,
+    opacity: backOpacity,
   };
 
   const handleAnswer = async (correct: boolean) => {
